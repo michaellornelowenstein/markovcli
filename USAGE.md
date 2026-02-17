@@ -1,14 +1,71 @@
 # MarkovMakerCLI
 
-Commands                                                                                    Command Purpose
-python markov_password.py demo                                                              Self-contained demo, no files needed
+Commands to explore all features:
 
-python markov_password.py entropy "hunter2" "P@sse!" --table                                Analyse specific passwords + policy table
+demo — no files needed, good first run
+```python
+python markov_password.py demo
+```
 
-python markov_password.py train --corpus rockyou.txt --wordlist                             Train on any wordlist/corpus
+train — build a model from your own corpus
+```python
+# Free-text corpus (novel, logs, any prose)                 
+python markov_password.py train --corpus corpus.txt
 
-python markov_password.py generate --count 10 --upper 1 --digits 1 --symbols 1 --entropy    Generate with constraints + full report
+# One-word-per-line wordlist (e.g. rockyou.txt)
+python markov_password.py train --corpus wordlist.txt --wordlist
 
+# Higher-order model (more context, slower but more coherent)
+python markov_password.py train --corpus corpus.txt --order 3 --model my_model.json
+```
+generate — produce passwords from a trained (or built-in) model
+```python
+# Basic — 5 passwords, default length 10–16
+python markov_password.py generate
+
+# Custom count and length
+python markov_password.py generate --count 10 --min-len 12 --max-len 20
+
+# With complexity constraints
+python markov_password.py generate --upper 1 --digits 2 --symbols 1
+
+# All constraints + full entropy report per password
+python markov_password.py generate --count 8 --upper 1 --digits 1 --symbols 1 \
+    --no-repeat --no-dict --entropy
+
+# Use a specific trained model
+python markov_password.py --model my_model.json generate --count 5 --entropy
+```
+
+entropy — analyse passwords you already have
+```python
+# Analyse one or more passwords directly
+python markov_password.py entropy hunter2 correct-horse-battery-staple P@ssw0rd!
+
+# Interactive mode (prompts for input)
+python markov_password.py entropy
+
+# Include the policy comparison table
+python markov_password.py entropy --table
+
+# With a trained model loaded (adds Markov entropy column)
+python markov_password.py --model my_model.json entropy --table hunter2
+```
+
+graph — generate a batch and render the three panels
+```python
+# Default — 20 passwords, built-in corpus
+python markov_password.py graph
+
+# Larger batch, wider display
+python markov_password.py graph --count 30 --width 100
+
+# With constraints (same flags as generate)
+python markov_password.py graph --count 20 --upper 1 --digits 1 --min-len 12
+
+# Using a trained model
+python markov_password.py --model my_model.json graph --count 25 --width 90
+```
 
 ## What this does?
 
